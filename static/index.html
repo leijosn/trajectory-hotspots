@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>城市出行轨迹热点分析与智能决策辅助系统</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://api.map.baidu.com/api?v=3.0&ak=YOUR_BAIDU_MAP_AK"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>城市出行轨迹热点分析与智能决策辅助系统</h1>
+            <p>多模型对比的轨迹聚类分析与智能建议</p>
+        </header>
+
+        <!-- 导航标签 -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('data')">数据管理</button>
+            <button class="tab-btn" onclick="switchTab('analysis')">聚类分析</button>
+            <button class="tab-btn" onclick="switchTab('visualization')">可视化</button>
+            <button class="tab-btn" onclick="switchTab('report')">对比报告</button>
+        </div>
+
+        <!-- 数据管理标签页 -->
+        <div id="data-tab" class="tab-content active">
+            <h2>数据导入</h2>
+            
+            <div class="card">
+                <h3>从CSV文件导入</h3>
+                <form id="csv-upload-form">
+                    <div class="form-group">
+                        <label>数据集名称:</label>
+                        <input type="text" id="dataset-name" placeholder="输入数据集名称" required>
+                    </div>
+                    <div class="form-group">
+                        <label>选择CSV文件:</label>
+                        <input type="file" id="csv-file" accept=".csv" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">上传并导入</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>从API导入</h3>
+                <form id="api-import-form">
+                    <div class="form-group">
+                        <label>数据集名称:</label>
+                        <input type="text" id="api-dataset-name" placeholder="输入数据集名称" required>
+                    </div>
+                    <div class="form-group">
+                        <label>API URL:</label>
+                        <input type="url" id="api-url" placeholder="https://api.example.com/data" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">从API导入</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>数据集列表</h3>
+                <div id="dataset-list">
+                    <p>加载中...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 聚类分析标签页 -->
+        <div id="analysis-tab" class="tab-content">
+            <h2>聚类分析</h2>
+            
+            <div class="card">
+                <h3>选择数据集和算法</h3>
+                <form id="clustering-form">
+                    <div class="form-group">
+                        <label>选择数据集:</label>
+                        <select id="analysis-dataset" required>
+                            <option value="">请选择数据集</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>选择算法（可多选）:</label>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" name="algorithm" value="kmeans" checked> KMeans</label>
+                            <label><input type="checkbox" name="algorithm" value="dbscan" checked> DBSCAN</label>
+                            <label><input type="checkbox" name="algorithm" value="hdbscan"> HDBSCAN</label>
+                            <label><input type="checkbox" name="algorithm" value="st_dbscan"> ST-DBSCAN</label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">开始分析</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>分析结果</h3>
+                <div id="clustering-results"></div>
+            </div>
+
+            <div class="card">
+                <h3>LLM智能建议</h3>
+                <div class="form-group">
+                    <label>选择聚类结果:</label>
+                    <select id="suggestion-result-select">
+                        <option value="">请选择聚类结果</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>选择LLM提供商:</label>
+                    <select id="llm-provider">
+                        <option value="openai">OpenAI</option>
+                        <option value="tongyi">通义千问</option>
+                        <option value="zhipu">智谱AI</option>
+                    </select>
+                </div>
+                <button onclick="generateSuggestion()" class="btn btn-primary">生成建议</button>
+                <div class="suggestion-box"></div>
+            </div>
+        </div>
+
+        <!-- 可视化标签页 -->
+        <div id="visualization-tab" class="tab-content">
+            <h2>热点可视化</h2>
+            
+            <div class="card">
+                <h3>选择聚类结果</h3>
+                <div class="form-group">
+                    <label>选择数据集:</label>
+                    <select id="viz-dataset" onchange="loadClusteringResults()">
+                        <option value="">请选择数据集</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>选择聚类结果:</label>
+                    <select id="viz-result" onchange="loadHotspots()">
+                        <option value="">请选择聚类结果</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>地图展示</h3>
+                <div id="map-container" style="width: 100%; height: 500px;"></div>
+            </div>
+
+            <div class="card">
+                <h3>统计图表</h3>
+                <div class="charts-container">
+                    <div class="chart-box">
+                        <h4>簇规模分布</h4>
+                        <canvas id="cluster-size-chart"></canvas>
+                    </div>
+                    <div class="chart-box">
+                        <h4>时间段热度变化</h4>
+                        <canvas id="time-heat-chart"></canvas>
+                    </div>
+                    <div class="chart-box">
+                        <h4>指标对比</h4>
+                        <canvas id="metrics-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 对比报告标签页 -->
+        <div id="report-tab" class="tab-content">
+            <h2>模型效果对比报告</h2>
+            
+            <div class="card">
+                <h3>选择数据集</h3>
+                <div class="form-group">
+                    <label>选择数据集:</label>
+                    <select id="report-dataset" onchange="loadComparisonReport()">
+                        <option value="">请选择数据集</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>对比报告</h3>
+                <div id="comparison-report"></div>
+                <div class="export-buttons">
+                    <button onclick="exportReport('csv')" class="btn btn-secondary">导出CSV</button>
+                    <button onclick="exportReport('json')" class="btn btn-secondary">导出JSON</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+

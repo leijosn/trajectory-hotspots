@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 数据与运行产物
+uploads/
+*.db
+*.sqlite3
+benchmark/synthetic_trajectory.csv
+benchmark/*_new.csv
+ai-data-tools/data/
+
+# 编辑器与系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

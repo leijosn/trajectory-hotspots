@@ -1,0 +1,6 @@
+﻿algorithm,params,n_clusters,noise_ratio,silhouette,dbi,seconds
+dbscan,"{""eps_m"": 100, ""min_samples"": 20}",5,0.1276,0.8312,0.2507,0.164
+hdbscan,"{""min_cluster_size"": 100, ""min_samples"": 10}",5,0.0476,0.7846,0.2986,0.246
+kmeans,"{""k"": 7}",7,0.0,0.7479,0.5717,0.059
+st_dbscan,"{""eps1_m"": 300, ""eps2_h"": 2.0, ""min_pts"": 10}",8,0.0938,0.2904,111.0714,10.908
+st_two_stage,"{""eps1_m"": 100, ""eps2_h"": 3.0, ""min_pts"": 20}",5,0.1276,0.828,0.2541,0.407
